@@ -33,6 +33,7 @@ library(brms)
 library(RColorBrewer)
 library(tibble)
 library(MASS)
+library(patchwork)
 ```
 
 ### Importing the data sheet
@@ -83,13 +84,19 @@ behavior_sheet_cln$year <- year_date #creates a new variable for ease of graphin
 ```
 
 ### Social Environment sizes
-We want to get an understanding about how the size of the social environment affects female mate choice. First, let's calculate the size of the social environment
+
+We want to get an understanding about how the size of the social
+environment affects female mate choice. First, let's calculate the size
+of the social environment
+
 ```{r}
 behave_sheet_social_size <- behavior_sheet_cln |>
   mutate('social_env_size' = 2 + average_snk + total_female_visits) #Gives us an estimates social environment size at the nest
 ```
 
-Then we want to see if the number of females that spawned correlates with social environment size
+Then we want to see if the number of females that spawned correlates
+with social environment size
+
 ```{r}
 f_visits_envsize <- behave_sheet_social_size |>
   ggplot(aes(social_env_size, total_female_spawning)) + #gives ggplot dimensions
@@ -99,7 +106,9 @@ f_visits_envsize <- behave_sheet_social_size |>
        x = 'Social Environment Size',
        y = "Total Females that Spawned") +
   theme_classic() + #Sets the plot visuals
-  theme(plot.title = element_text(hjust = 0.5)) #Moves title to the middle
+  theme(plot.title = element_text(hjust = 0.5)) + #Moves title to the middle
+  theme(plot.tag = element_text(face = "bold", size = 20),
+        plot.tag.position = "topleft")
   
 
 f_visits_envsize
@@ -117,7 +126,12 @@ fspawn.socenvsize.mdl <-
 summary(fspawn.socenvsize.mdl)
 plot(fspawn.socenvsize.mdl)
 ```
-Based on our results, we see that given our model, we can suggest that for every additional individual at a nest, there is a 0.36 increase in number of females that spawn at a nest. Our 95% credibility interval gives us 0.31-0.41, allowing us to suggest that this effect is different from zero. 
+
+Based on our results, we see that given our model, we can suggest that
+for every additional individual at a nest, there is a 0.36 increase in
+number of females that spawn at a nest. Our 95% credibility interval
+gives us 0.31-0.41, allowing us to suggest that this effect is different
+from zero.
 
 What about how many times a female spawns
 
@@ -136,8 +150,6 @@ f_tspawns_envsize <- behave_sheet_social_size |>
 f_tspawns_envsize
 ```
 
-
-
 ```{r}
 fmultispawn.socenvsize.mdl <-
   brm(data = behave_sheet_social_size, #Give the model the tibble
@@ -150,4 +162,39 @@ fmultispawn.socenvsize.mdl <-
 summary(fmultispawn.socenvsize.mdl)
 plot(fmultispawn.socenvsize.mdl)
 ```
-Based on our results, we see that given our model, we can suggest that for every additional individual at a nest, there is a 0.53 increase in number times a female will spawn at a nest. Our 95% credibility interval gives us 0.44-0.60, allowing us to suggest that this effect is different from zero. 
+
+Based on our results, we see that given our model, we can suggest that
+for every additional individual at a nest, there is a 0.53 increase in
+number times a female will spawn at a nest. Our 95% credibility interval
+gives us 0.44-0.60, allowing us to suggest that this effect is different
+from zero.
+
+
+Let's get the two graphs on the same panel
+```{r}
+p1 <- behave_sheet_social_size |>
+  ggplot(aes(social_env_size, total_female_spawning)) + #gives ggplot dimensions
+  geom_point() + #makes the plot a scatterplot
+    geom_smooth(method = (lm)) +
+  labs(title = 'Total Number of Females that Spawned',
+       x = 'Social Environment Size',
+       y = "Total Females that Spawned") +
+  theme_classic() + #Sets the plot visuals
+  theme(plot.title = element_text(size = 12, hjust = 0.5))  #Moves and sizes title to the middle 
+  
+p2 <- behave_sheet_social_size |>
+  ggplot(aes(social_env_size, total_spawns)) + #gives ggplot dimensions
+  geom_point() + #makes the plot a scatterplot
+  geom_smooth(method = (lm)) +
+  labs(title = 'Total Spawns as Function',
+       x = 'Social Environment Size',
+       y = "Total Spawns") +
+  theme_classic() + #Sets the plot visuals
+  theme(plot.title = element_text(size = 12, hjust = 0.5))  #Moves and sizes title to the middle
+  
+
+(p1 | p2) +
+  plot_annotation(tag_levels = "a", tag_suffix = ")") #Plots the graph side by size
+
+```
+
