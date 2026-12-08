@@ -186,7 +186,7 @@ p2 <- behave_sheet_social_size |>
   ggplot(aes(social_env_size, total_spawns)) + #gives ggplot dimensions
   geom_point() + #makes the plot a scatterplot
   geom_smooth(method = (lm)) +
-  labs(title = 'Total Spawns as Function',
+  labs(title = 'Total Spawns',
        x = 'Social Environment Size',
        y = "Total Spawns") +
   theme_classic() + #Sets the plot visuals
